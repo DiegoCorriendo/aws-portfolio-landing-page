@@ -1,0 +1,42 @@
+# ---- Terraform ----
+**/.terraform/
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.sample
+!**/terraform.tfvars.sample
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# ---- Local deploy artifacts / secrets ----
+.env
+.env.*
+*.pem
+*.key
+*.crt
+secrets/
+.aws/
+
+# ---- OS / editor noise ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- Svelte / Vite website build artifacts ----
+# Vite output is reproducible from source (npm ci && npm run build) — never commit it.
+website/dist/
+dist/
+# Local node_modules — installed reproducibly in CI with `npm ci`.
+node_modules/
+.cache/
