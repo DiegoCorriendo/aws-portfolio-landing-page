@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Portfolio logo mark">
+  <rect width="64" height="64" rx="14" fill="#0b1220" />
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#ff9900" stroke-width="2" />
+  <path d="M20 44 L32 18 L44 44" fill="none" stroke="#4ea1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25 36 H39" stroke="#4ea1ff" stroke-width="4" stroke-linecap="round" />
+</svg>
