@@ -1,0 +1,86 @@
+/* Global design tokens for the portfolio. */
+:root {
+  --bg: #0b1220;
+  --surface: #111a2e;
+  --surface-2: #0e1626;
+  --accent: #ff9900;
+  --accent-2: #4ea1ff;
+  --accent-3: #7ee787;
+  --text: #e6edf3;
+  --muted: #9aa7b8;
+  --border: #1e2a40;
+  --radius: 12px;
+  --max-width: 960px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #0b1220 0%, #0a1018 100%);
+  color: var(--text);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 { line-height: 1.15; margin: 0 0 12px; }
+h1 { font-size: clamp(28px, 4vw, 44px); }
+h2 { font-size: 24px; }
+h3 { font-size: 19px; color: var(--accent-2); }
+
+p { color: #cdd6e3; margin: 0 0 12px; }
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+section { padding: 64px 0; border-top: 1px solid var(--border); }
+section:first-of-type { border-top: none; }
+
+.eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 6px 6px 0;
+}
+
+.btn {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #0b1220;
+}
+.btn--primary:hover { text-decoration: none; }

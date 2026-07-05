@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Personal portfolio single-page app built with Svelte + Vite and served from AWS S3 + CloudFront.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "svelte": "^5.0.0",
+    "vite": "^8.0.0"
+  }
+}
