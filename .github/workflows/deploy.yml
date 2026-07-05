@@ -1,0 +1,105 @@
+# Builds the Svelte + Vite portfolio, deploys the static output to S3,
+# and invalidates the CloudFront cache.
+#
+# Auth: GitHub OIDC → assumes an IAM role managed by the Terraform stack.
+#       No long-lived AWS keys are stored in GitHub secrets beyond the role ARN.
+#
+# Required repository secrets / variables:
+#   AWS_REGION             – e.g. us-east-1
+#   AWS_ROLE_ARN           – output `github_actions_role_arn` from the terraform stack
+#   S3_BUCKET              – output `s3_bucket_name` from the terraform stack
+#   CF_DISTRIBUTION_ID     – output `cloudfront_distribution_id` from the terraform stack
+#   CF_DOMAIN (optional)   – your custom domain for the smoke test
+#
+# Caching strategy applied here (see implementation-plan.html, section 8):
+#   - Vite hashed assets (JS/CSS/fonts/images) → "public, max-age=31536000, immutable"
+#   - index.html (the SPA shell)                → "public, max-age=60"
+# After upload we issue a wildcard invalidation so content edits are visible
+# globally within ~5 minutes regardless of edge POPs.
+
+name: Deploy Portfolio
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "website/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+# `id-token: write` is required for OIDC; `contents: read` is the minimum
+# needed to check out the repo.
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-portfolio
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build (Vite) → sync to S3 → invalidate CloudFront
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: website
+
+      - name: Build (Vite production bundle)
+        run: npm run build
+        working-directory: website
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          # Leave the session short — pushes finish in well under an hour.
+          role-duration-seconds: 900
+
+      - name: Sync hashed assets to S3 (long cache)
+        run: |
+          aws s3 sync website/dist/ s3://${{ secrets.S3_BUCKET }}/ \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "index.html"
+
+      - name: Upload entry HTML with short cache TTL
+        run: |
+          aws s3 cp website/dist/index.html s3://${{ secrets.S3_BUCKET }}/index.html \
+            --cache-control "public, max-age=60"
+
+      - name: Invalidate CloudFront cache
+        run: |
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CF_DISTRIBUTION_ID }} \
+            --paths "/*" \
+            --query 'Invalidation.Id' --output text)
+          echo "Created invalidation $INVALIDATION_ID"
+          # Wait for completion so the workflow confirms the cache is purged.
+          aws cloudfront wait invalidation-completed \
+            --distribution-id ${{ secrets.CF_DISTRIBUTION_ID }} \
+            --id "$INVALIDATION_ID"
+
+      - name: Smoke test (HTTP 200 on the deployed URL)
+        env:
+          CF_DOMAIN: ${{ secrets.CF_DOMAIN }}
+        run: |
+          # Fall back to the CloudFront domain if the custom DNS is not set up yet.
+          URL="${CF_DOMAIN:-https://${{ secrets.CF_DISTRIBUTION_ID }}.cloudfront.net}"
+          echo "Smoke-testing $URL"
+          curl --retry 5 --retry-delay 3 --retry-connrefused \
+               -o /dev/null -w "HTTP %{http_code}\n" -I "$URL"

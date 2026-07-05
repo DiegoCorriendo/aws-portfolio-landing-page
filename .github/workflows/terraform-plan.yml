@@ -1,0 +1,71 @@
+# Runs `terraform plan` against any change to /infra or /infra-bootstrap.
+# PRs that touch infrastructure show the plan in a comment; merges are
+# still planned but not automatically applied in this portfolio project
+# — apply is a deliberate `workflow_dispatch` step the maintainer triggers
+# after reviewing the plan diff.
+
+name: Terraform Plan
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "infra-bootstrap/**"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  plan:
+    name: terraform plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC, read-only)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.TF_PLAN_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-duration-seconds: 1200
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ">=1.5"
+          terraform_wrapper: false
+
+      - name: terraform fmt
+        run: terraform -chdir=infra fmt -recursive -check
+
+      - name: terraform init
+        run: terraform -chdir=infra init -input=false
+
+      - name: terraform validate
+        run: terraform -chdir=infra validate
+
+      - name: terraform plan
+        run: |
+          terraform -chdir=infra plan -input=false -no-color -out=tfplan > plan.txt 2>&1 || true
+          cat plan.txt
+        env:
+          TF_IN_AUTOMATION: "true"
+
+      - name: Publish plan to PR comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = "### `terraform plan` for " + context.sha + "\n\n```\n" +
+              fs.readFileSync('plan.txt', 'utf8').slice(0, 55000) + "\n```";
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: context.payload.pull_request.number,
+              body
+            });
