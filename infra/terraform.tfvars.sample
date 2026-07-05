@@ -1,0 +1,20 @@
+# Copy this file to terraform.tfvars and edit the values for your account.
+# NEVER commit terraform.tfvars itself if it contains account-specific values
+# you don't want public — for this portfolio template the values below are
+# placeholders, so it's fine to keep them in version control.
+
+project_name         = "campaign-landing-page"
+aws_region           = "us-east-1"
+github_repo          = "diego/aws-portfolio-landing-page"
+github_branch        = "main"
+
+root_domain_name     = "example.com"          # existing Route 53 hosted zone
+apex_record_name     = "campaign.example.com" # what visitors actually type
+enable_www_alias     = true
+subject_alternative_names = []
+
+bucket_name          = "campaign-landing-page-origin-CHANGE_ME"
+logs_bucket_name     = ""                       # leave empty to auto-create "<bucket>-logs"
+force_destroy_bucket = true                     # safe for a portfolio/scratch stack
+
+alert_email          = ""                       # optional CloudWatch alarm destination
