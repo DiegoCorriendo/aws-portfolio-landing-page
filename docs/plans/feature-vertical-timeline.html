@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vertical Timeline — Feature Plan</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --surface: #111a2e;
+    --surface-2: #0e1626;
+    --accent: #ff9900;
+    --accent-2: #4ea1ff;
+    --accent-3: #7ee787;
+    --text: #e6edf3;
+    --muted: #9aa7b8;
+    --border: #1e2a40;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #0b1220 0%, #0a1018 100%);
+    color: var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 24px 96px; }
+  a { color: var(--accent-2); }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.5px; }
+  h2 {
+    font-size: 22px; margin-top: 48px; margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h2 .num {
+    color: var(--accent); font-variant-numeric: tabular-nums;
+    margin-right: 10px; font-weight: 700;
+  }
+  h3 { font-size: 17px; color: var(--accent-2); margin-top: 28px; }
+  p { color: #cdd6e3; margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 32px; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    color: var(--muted); font-size: 13px; margin-bottom: 8px;
+  }
+  .meta span { display: inline-flex; align-items: center; gap: 6px; }
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    background: var(--surface-2); color: var(--accent-3);
+    padding: 1px 6px; border-radius: 4px; font-size: 13px;
+  }
+  pre {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px; overflow-x: auto;
+    font-size: 13.5px; color: #cdd6e3; line-height: 1.6;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  ul, ol { color: #cdd6e3; padding-left: 22px; }
+  li { margin: 6px 0; }
+  li::marker { color: var(--accent); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; margin: 16px 0;
+  }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px; margin: 18px 0;
+    color: #d6def0;
+  }
+  .callout--blue { border-left-color: var(--accent-2); }
+  .callout--green { border-left-color: var(--accent-3); }
+  .callout strong { color: var(--text); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); margin: 0 6px 6px 0;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--accent); font-weight: 700; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
+  td code { white-space: nowrap; }
+  .toc {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 22px; margin: 24px 0 8px;
+  }
+  .toc ol { margin: 0; columns: 2; column-gap: 24px; }
+  @media (max-width: 640px) { .toc ol { columns: 1; } }
+  .toc a { text-decoration: none; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+  .check { list-style: none; padding-left: 0; }
+  .check li { padding-left: 28px; position: relative; }
+  .check li::before {
+    content: ""; position: absolute; left: 2px; top: 6px;
+    width: 16px; height: 16px; border: 2px solid var(--accent-2); border-radius: 4px;
+  }
+  .check li.done::before { background: var(--accent-3); border-color: var(--accent-3); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .kbd {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px;
+    font-size: 12px; color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta">
+    <span>Feature Plan</span>
+    <span>·</span>
+    <span>Status: Draft for review</span>
+    <span>·</span>
+    <span>Affects: <code>Experience.svelte</code>, <code>experience.js</code>, <code>app.css</code></span>
+  </p>
+
+  <h1>Vertical Work Timeline</h1>
+  <p class="lead">
+    Replace the current dashed-bullet list of roles with a centered vertical timeline
+    inspired by <a href="https://cdn.dribbble.com/userupload/30182537/file/original-151f9272398dba4b20a3e49e4eeff93f.png?resize=752x&vertical=center" target="_blank" rel="noopener">this Dribbble shot</a>.
+    A continuous vertical spine runs down the middle; each company's logo sits on the spine,
+    and a concise role card sits to one side. No "read more" — every entry must be skimmable
+    on its own.
+  </p>
+
+  <div class="toc">
+    <strong style="color:var(--muted); font-size:13px; letter-spacing:1px; text-transform:uppercase;">On this page</strong>
+    <ol>
+      <li><a href="#goals">Goals &amp; non-goals</a></li>
+      <li><a href="#design">Design reference &amp; anatomy</a></li>
+      <li><a href="#data">Data model changes</a></li>
+      <li><a href="#component">Component structure</a></li>
+      <li><a href="#layout">Layout &amp; responsiveness</a></li>
+      <li><a href="#visual">Visual design tokens</a></li>
+      <li><a href="#a11y">Accessibility</a></li>
+      <li><a href="#perf">Performance</a></li>
+      <li><a href="#steps">Implementation steps</a></li>
+      <li><a href="#acceptance">Acceptance criteria</a></li>
+      <li><a href="#risks">Risks &amp; open questions</a></li>
+    </ol>
+  </div>
+
+  <h2 id="goals"><span class="num">01</span>Goals &amp; non-goals</h2>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0;">Goals</h3>
+      <ul>
+        <li>Show career history as a scannable vertical narrative.</li>
+        <li>Anchor each entry with the company's logo on the central spine.</li>
+        <li>Keep each entry concise (title, company, period, 2–3 bullets).</li>
+        <li>Stay consistent with the existing dark AWS-orange theme tokens.</li>
+        <li>Read well on mobile (single column) and desktop (alternating).</li>
+        <li>Remain accessible by keyboard and screen reader.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Non-goals</h3>
+      <ul>
+        <li>No "read more" / expandable disclosure — keep it flat.</li>
+        <li>No filtering, search, or tag UI.</li>
+        <li>No external links to company sites from the cards (out of scope for now).</li>
+        <li>No animations heavier than a subtle reveal on scroll.</li>
+        <li>No editing UI — data still hardcoded in <code>experience.js</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="design"><span class="num">02</span>Design reference &amp; anatomy</h2>
+  <p>Reference layout (Dribbble shot):</p>
+  <ul>
+    <li>A single vertical line (the "spine") centered on the section.</li>
+    <li>Each milestone has a circular badge straddling the spine holding the company icon.</li>
+    <li>Content cards alternate left / right of the spine on wide screens, and stack on the right of a left-aligned spine on narrow screens.</li>
+    <li>Each card shows: role title, company name, period, short bullets.</li>
+  </ul>
+
+  <div class="callout callout--blue">
+    <strong>Anatomy of one entry</strong> &mdash; spine&nbsp;line · badge&nbsp;(company&nbsp;icon) · card&nbsp;[period&nbsp;chip · title · company · bullets].
+  </div>
+
+  <h2 id="data"><span class="num">03</span>Data model changes</h2>
+  <p>
+    Extend <code>experience.js</code> with three optional fields so the new component
+    can render logos and order entries. Existing fields stay backward-compatible.
+  </p>
+
+  <pre><code>// src/lib/data/experience.js
+/**
+ * @typedef {Object} Role
+ * @property {string} title
+ * @property {string} company
+ * @property {string} period        e.g. "2024 — Present"
+ * @property {string[]} bullets
+ * @property {string} [logo]        path to company logo in /public/logos
+ * @property {string} [logoAlt]     descriptive alt text, e.g. "Example Co. logo"
+ * @property {string} [location]    optional, e.g. "Remote · Madrid"
+ */
+
+export const experience = [
+  {
+    title: 'Senior Software Engineer',
+    company: 'Example Co.',
+    period: '2024 — Present',
+    location: 'Remote · Madrid',
+    logo: '/logos/example-co.svg',
+    logoAlt: 'Example Co. logo',
+    bullets: [
+      'Led migration of the core web app to a modern component framework.',
+      'Cut p95 page load in half with edge caching and code-splitting.',
+    ],
+  },
+  // ...reverse-chronological order (newest first)
+];
+</code></pre>
+
+  <div class="callout">
+    <strong>Logo placement:</strong> drop SVG/PNG files into <code>website/public/logos/</code> (create the folder).
+    Prefer SVG with a square viewBox. Backgrounds should be transparent so they sit cleanly
+    inside the circular badge.
+  </div>
+
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>title</code></td><td>string</td><td>yes</td><td>Role title</td></tr>
+      <tr><td><code>company</code></td><td>string</td><td>yes</td><td>Employer name</td></tr>
+      <tr><td><code>period</code></td><td>string</td><td>yes</td><td>"YYYY — Present" or "YYYY — YYYY"</td></tr>
+      <tr><td><code>bullets</code></td><td>string[]</td><td>yes</td><td>Keep to 2–3 short lines</td></tr>
+      <tr><td><code>logo</code></td><td>string</td><td>no</td><td>Served from <code>/logos/...</code>; if missing, badge falls back to initials</td></tr>
+      <tr><td><code>logoAlt</code></td><td>string</td><td>no</td><td>Required when <code>logo</code> is present</td></tr>
+      <tr><td><code>location</code></td><td>string</td><td>no</td><td>Optional sub-line under the period</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="component"><span class="num">04</span>Component structure</h2>
+  <p>
+    Rewrite the existing <code>Experience.svelte</code> in place — no new files needed
+    (keeps the import in <code>App.svelte</code> and the <code>#experience</code>
+    anchor unchanged so the Nav link still works).
+  </p>
+
+  <pre><code>&lt;section id="experience"&gt;
+  &lt;p class="eyebrow"&gt;Experience&lt;/p&gt;
+  &lt;h2&gt;Where I've worked&lt;/h2&gt;
+
+  &lt;ol class="timeline" role="list"&gt;
+    {#each experience as role, i}
+      &lt;li class="timeline__item" class:timeline__item--start={i === 0}&gt;
+        &lt;div class="timeline__badge" aria-hidden="true"&gt;
+          {#if role.logo}
+            &lt;img src={role.logo} alt="" width="28" height="28" /&gt;
+          {:else}
+            &lt;span class="timeline__initials"&gt;{initials(role.company)}&lt;/span&gt;
+          {/if}
+        &lt;/div&gt;
+
+        &lt;div class="timeline__card"&gt;
+          &lt;div class="timeline__card-head"&gt;
+            &lt;span class="timeline__period"&gt;{role.period}&lt;/span&gt;
+            {#if role.location}
+              &lt;span class="timeline__location"&gt;{role.location}&lt;/span&gt;
+            {/if}
+          &lt;/div&gt;
+          &lt;h3 class="timeline__title"&gt;{role.title}&lt;/h3&gt;
+          &lt;p class="timeline__company"&gt;{role.company}&lt;/p&gt;
+          &lt;ul class="timeline__bullets"&gt;
+            {#each role.bullets as b}
+              &lt;li&gt;{b}&lt;/li&gt;
+            {/each}
+          &lt;/ul&gt;
+          {#if role.logo &amp;&amp; role.logoAlt}
+            &lt;span class="visually-hidden"&gt;{role.logoAlt}&lt;/span&gt;
+          {/if}
+        &lt;/div&gt;
+      &lt;/li&gt;
+    {/each}
+  &lt;/ol&gt;
+&lt;/section&gt;</code></pre>
+
+  <div class="callout">
+    <strong>Alt-text strategy:</strong> the badge <code>&lt;img&gt;</code> uses <code>alt=""</code>
+    (decorative) and the company is already named in the card text, which avoids
+    duplicate screen-reader output. <code>logoAlt</code> is kept in data for future use
+    (e.g. a partners grid) but is rendered as a visually-hidden sibling for context.
+  </div>
+
+  <h2 id="layout"><span class="num">05</span>Layout &amp; responsiveness</h2>
+
+  <h3>Desktop (≥ 768px) — alternating</h3>
+  <ul>
+    <li>Spine is a 2px vertical line centered at 50% of the section width.</li>
+    <li>Each <code>.timeline__item</code> is a grid of two columns (1fr | 1fr) sharing a 1px center gap where the spine lives.</li>
+    <li>Odd-index cards render on the right; even-index cards render on the left (alternation using <code>:nth-child(even)</code>).</li>
+    <li>The badge is absolutely centered on the spine using <code>position: absolute; left: 50%; transform: translateX(-50%)</code>.</li>
+    <li>Card padding keeps ~24px clear of the spine so text never collides with it.</li>
+  </ul>
+
+  <h3>Mobile (&lt; 768px) — single-sided</h3>
+  <ul>
+    <li>Spine shifts to <code>left: 20px</code>; badges sit on it.</li>
+    <li>All cards stack to the right of the spine, full width minus the spine gutter.</li>
+    <li>No alternation — keeps thumb reach comfortable and avoids tiny columns.</li>
+    <li>Section heading left-aligns as today.</li>
+  </ul>
+
+  <div class="callout callout--green">
+    <strong>Why a CSS grid over absolute positioning of cards:</strong> the spine is the only
+    absolutely-positioned element; cards stay in normal flow inside grid cells. This keeps the
+    layout robust to variable bullet counts and avoids magic numbers.
+  </div>
+
+  <h2 id="visual"><span class="num">06</span>Visual design tokens (reuse, don't re-invent)</h2>
+  <table>
+    <thead><tr><th>Element</th><th>Token / value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Spine line</td><td><code>2px solid var(--border)</code></td><td>existing</td></tr>
+      <tr><td>Badge circle</td><td><code>48px</code>, <code>var(--surface)</code> fill, <code>2px solid var(--accent)</code> ring</td><td>new, uses existing tokens</td></tr>
+      <tr><td>Badge hover</td><td>ring color → <code>var(--accent-2)</code>, subtle box-shadow glow</td><td>new</td></tr>
+      <tr><td>Card background</td><td><code>var(--surface)</code> + <code>1px solid var(--border)</code></td><td>matches other cards</td></tr>
+      <tr><td>Card radius</td><td><code>var(--radius)</code></td><td>existing</td></tr>
+      <tr><td>Period chip</td><td>reuse <code>.chip</code> style</td><td>existing <code>app.css</code></td></tr>
+      <tr><td>Company name color</td><td><code>var(--muted)</code></td><td>existing</td></tr>
+      <tr><td>Title color</td><td><code>var(--accent-2)</code> (matches <code>h3</code>)</td><td>existing</td></tr>
+      <tr><td>Bullet marker</td><td><code>var(--accent)</code></td><td>matches current <code>.bullets li::marker</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="a11y"><span class="num">07</span>Accessibility</h2>
+  <ul>
+    <li>Semantic <code>&lt;ol&gt;</code> with <code>role="list"</code> so the chronology survives aggressive browser list styling resets.</li>
+    <li>Badges are <code>aria-hidden="true"</code>; the meaningful text (title + company) is already in the card.</li>
+    <li>Logos use <code>alt=""</code> — never <code>alt</code> the company name twice.</li>
+    <li>Color is not the only differentiator between entries (cards stay readable in grayscale).</li>
+    <li>Focus order follows visual order (cards are in DOM order; alternation is purely visual via CSS).</li>
+    <li><code>prefers-reduced-motion: reduce</code> disables any scroll-reveal animation.</li>
+    <li>Contrast: bullet text <code>#cdd6e3</code> on <code>#111a2e</code> ≈ 9:1 — passes AAA.</li>
+  </ul>
+
+  <h2 id="perf"><span class="num">08</span>Performance</h2>
+  <ul>
+    <li>No JS at runtime beyond the existing Svelte render — layout is pure CSS.</li>
+    <li>Logos are SVG (or optimized PNG &lt; 20KB each), cached at the CDN edge.</li>
+    <li>Scroll-reveal (optional) should use a single <code>IntersectionObserver</code>, not a library.</li>
+    <li>No layout shift: badges have fixed <code>48px</code>; cards have reserved grid cells.</li>
+    <li>Add <code>loading="eager"</code> to logos above the fold (the first entry) and <code>loading="lazy"</code> to the rest if we keep more than 3 entries.</li>
+  </ul>
+
+  <h2 id="steps"><span class="num">09</span>Implementation steps</h2>
+  <ol>
+    <li><strong>Create the logos folder</strong> &mdash; <code>website/public/logos/</code> and drop in your company logo SVGs (square, transparent bg).</li>
+    <li><strong>Extend <code>experience.js</code></strong> &mdash; add <code>logo</code>, <code>logoAlt</code>, optional <code>location</code>; update the JSDoc typedef.</li>
+    <li><strong>Rewrite <code>Experience.svelte</code></strong> &mdash; replace the dashed-list markup with the timeline structure from §04; keep section id <code>experience</code>.</li>
+    <li><strong>Add scoped styles</strong> &mdash; spine, badge, card; mobile breakpoint at <code>max-width: 768px</code>. Keep existing tokens.</li>
+    <li><strong>Add small helper</strong> &mdash; <code>initials(company)</code> for the no-logo fallback badge.</li>
+    <li><strong>Optional: scroll reveal</strong> &mdash; an <code>IntersectionObserver</code> in <code>onMount</code> adds <code>.is-visible</code> to items; gated by <code>prefers-reduced-motion</code>.</li>
+    <li><strong>Smoke test</strong> &mdash; run <code>npm run dev</code>, resize across 320 / 768 / 1280 widths; tab through with keyboard; run a Lighthouse a11y pass.</li>
+    <li><strong>Update data</strong> &mdash; fill in your real roles + logos.</li>
+    <li><strong>Build</strong> &mdash; <code>npm run build</code> and verify <code>dist/</code> output includes the logos.</li>
+  </ol>
+
+  <div class="callout callout--blue">
+    <strong>Files touched (summary):</strong>
+    <span class="pill">website/public/logos/*</span>
+    <span class="pill">website/src/lib/data/experience.js</span>
+    <span class="pill">website/src/lib/components/Experience.svelte</span>
+    <span class="pill">(optional) website/src/app.css — only if we hoist shared timeline utilities</span>
+  </div>
+
+  <h2 id="acceptance"><span class="num">10</span>Acceptance criteria</h2>
+  <ul class="check">
+    <li>Section renders as a single vertical spine with one circle badge per role holding the company logo.</li>
+    <li>On &lt; 768px the spine moves to the left and all cards stack on the right — no horizontal scroll at 320px.</li>
+    <li>On ≥ 768px cards alternate left/right of the spine, never overlapping it.</li>
+    <li>Each card shows period chip, title, company, and ≤ 3 bullets — no "read more".</li>
+    <li>Missing logos degrade gracefully to a centered initials badge, not a broken image icon.</li>
+    <li>Tabbing moves through cards in source order; screen reader announces "Senior Software Engineer, Example Co., 2024 — Present…".</li>
+    <li>No new console warnings or Lighthouse a11y score regressions.</li>
+    <li>Nav "Experience" link still scrolls to the section anchor.</li>
+    <li><code>prefers-reduced-motion</code> disables any reveal animation.</li>
+  </ul>
+
+  <h2 id="risks"><span class="num">11</span>Risks &amp; open questions</h2>
+  <ul>
+    <li><strong>Logo rights:</strong> confirm you may display each employer's logo on a public personal site (most allow it for résumé-like use, but worth a 1-minute check).</li>
+    <li><strong>Logo uniformity:</strong> company logos have wildly different aspect ratios and palettes. Normalize them to a circle with <code>object-fit: contain</code> on a neutral chip background so the spine looks consistent.</li>
+    <li><strong>Single-entry edge case:</strong> with one role the spine is just one dot — fine, but consider min-height so the section doesn't look empty.</li>
+    <li><strong>Entry count:</strong> if the list grows past ~6 entries, the alternation stays fine but we may want a subtle scroll-reveal so older entries don't load all at once visually. Out of scope unless requested.</li>
+    <li><strong>Print/résumé export:</strong> if you ever PDF the page, the spine should still render — confirm with a quick <code>Ctrl+P</code> preview.</li>
+  </ul>
+
+  <hr />
+  <p style="color:var(--muted); font-size:13px;">
+    Draft for review &mdash; once you sign off, the implementation touches 3 files (+ the new logos
+    folder) and should land in under an hour for the UI plus however long it takes to gather the
+    logo assets.
+  </p>
+
+</div>
+</body>
+</html>
