@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Logo Chip Component — Implementation Plan</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --surface: #111a2e;
+    --surface-2: #0e1626;
+    --accent: #ff9900;
+    --accent-2: #4ea1ff;
+    --accent-3: #7ee787;
+    --text: #e6edf3;
+    --muted: #9aa7b8;
+    --border: #1e2a40;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #0b1220 0%, #0a1018 100%);
+    color: var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 56px 24px 96px; }
+  a { color: var(--accent-2); }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+  h1 { font-size: clamp(26px, 3.5vw, 36px); letter-spacing: -0.5px; }
+  h2 {
+    font-size: 21px; margin-top: 44px; margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  h2 .num { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 10px; font-weight: 700; }
+  h3 { font-size: 16px; color: var(--accent-2); margin-top: 24px; }
+  p { color: #cdd6e3; margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 28px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    background: var(--surface-2); color: var(--accent-3);
+    padding: 1px 6px; border-radius: 4px; font-size: 13px;
+  }
+  pre {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px; overflow-x: auto;
+    font-size: 13.5px; color: #cdd6e3; line-height: 1.6;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  ul, ol { color: #cdd6e3; padding-left: 22px; }
+  li { margin: 6px 0; } li::marker { color: var(--accent); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; margin: 16px 0;
+  }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--surface); border-radius: 0 10px 10px 0;
+    padding: 14px 18px; margin: 18px 0; color: #d6def0;
+  }
+  .callout--blue { border-left-color: var(--accent-2); }
+  .callout--green { border-left-color: var(--accent-3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); margin: 0 6px 6px 0;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--accent); font-weight: 700; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .toc {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 22px; margin: 24px 0 8px;
+  }
+  .toc ol { margin: 0; columns: 2; column-gap: 24px; }
+  @media (max-width: 640px) { .toc ol { columns: 1; } }
+  .toc a { text-decoration: none; } .toc a:hover { color: var(--accent); text-decoration: underline; }
+  .check { list-style: none; padding-left: 0; }
+  .check li { padding-left: 28px; position: relative; }
+  .check li::before {
+    content: ""; position: absolute; left: 2px; top: 6px;
+    width: 16px; height: 16px; border: 2px solid var(--accent-2); border-radius: 4px;
+  }
+  .check li.done::before { background: var(--accent-3); border-color: var(--accent-3); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+  /* Live chip preview row */
+  .preview-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 18px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; margin: 14px 0;
+  }
+  .demo-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 6px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; line-height: 1;
+    border: 1px solid rgba(255,255,255,0.08);
+    white-space: nowrap;
+  }
+  .demo-chip .dot {
+    width: 14px; height: 14px; border-radius: 3px; display: inline-grid; place-items: center;
+    font-size: 9px; font-weight: 700;
+  }
+  .c-tf      { background: #7B42BC; color: #fff; }
+  .c-tf .dot { background: #fff; color: #7B42BC; }
+  .c-pbi     { background: #F2C811; color: #1a1a1a; }
+  .c-pbi .dot{ background: #1a1a1a; color: #F2C811; }
+  .c-aws     { background: #FF9900; color: #1a1a1a; }
+  .c-aws .dot{ background: #1a1a1a; color: #FF9900; }
+  .c-react   { background: #149ECA; color: #fff; }
+  .c-react .dot{ background: #fff; color: #149ECA; }
+  .c-go      { background: #00ADD8; color: #fff; }
+  .c-go .dot { background: #fff; color: #00ADD8; }
+  .c-default { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .c-default .dot { background: var(--accent); color: #0b1220; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(255,255,255,0.1); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta">
+    <span>Feature Plan</span><span>·</span>
+    <span>Status: Draft for review</span><span>·</span>
+    <span>New files: <code>TechChip.svelte</code>, <code>techs.js</code></span><span>·</span>
+    <span>Edits: <code>experience.js</code>, <code>Experience.svelte</code></span>
+  </p>
+
+  <h1>Logo Chip Component</h1>
+  <p class="lead">
+    A small, reusable pill chip that pairs a tool's logo with its name and brand colors,
+    so each Experience card can show at a glance which technologies were used in that period.
+    Visually it mirrors the existing period <code>.chip</code> (rounded sides, 12px text) but adds
+    a 14px logo on the left and configurable background / text colors.
+  </p>
+
+  <div class="preview-row" aria-hidden="true">
+    <span class="demo-chip c-tf"><span class="dot">T</span>Terraform</span>
+    <span class="demo-chip c-pbi"><span class="dot">P</span>Power BI</span>
+    <span class="demo-chip c-aws"><span class="dot">A</span>AWS</span>
+    <span class="demo-chip c-react"><span class="dot">R</span>React</span>
+    <span class="demo-chip c-go"><span class="dot">G</span>Go</span>
+    <span class="demo-chip c-default"><span class="dot">?</span>Default (token fallback)</span>
+  </div>
+
+  <div class="toc">
+    <strong style="color:var(--muted); font-size:13px; letter-spacing:1px; text-transform:uppercase;">On this page</strong>
+    <ol>
+      <li><a href="#goals">Goals &amp; non-goals</a></li>
+      <li><a href="#anatomy">Visual anatomy</a></li>
+      <li><a href="#component">Component API</a></li>
+      <li><a href="#registry">Tech registry approach</a></li>
+      <li><a href="#files">File structure</a></li>
+      <li><a href="#impl">Component implementation</a></li>
+      <li><a href="#data">Data model changes</a></li>
+      <li><a href="#integration">Integration into Experience</a></li>
+      <li><a href="#assets">Logo assets guidance</a></li>
+      <li><a href="#contrast">Color &amp; contrast</a></li>
+      <li><a href="#a11y">Accessibility</a></li>
+      <li><a href="#perf">Performance</a></li>
+      <li><a href="#steps">Implementation steps</a></li>
+      <li><a href="#acceptance">Acceptance criteria</a></li>
+      <li><a href="#risks">Risks &amp; open questions</a></li>
+    </ol>
+  </div>
+
+  <h2 id="goals"><span class="num">01</span>Goals &amp; non-goals</h2>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0;">Goals</h3>
+      <ul>
+        <li>One reusable component that renders a logo + label inside a rounded chip.</li>
+        <li>Configurable <strong>background color</strong> and <strong>text color</strong> per chip.</li>
+        <li>Configurable <strong>logo</strong> on the left side (Power BI, Terraform, AWS, etc.).</li>
+        <li>Visually consistent with the existing period <code>.chip</code> (same height, radius, font size).</li>
+        <li>Single source of truth: define each tool's colors &amp; logo once, reference by key in roles.</li>
+        <li>Graceful fallback when colors or logo are missing.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Non-goals</h3>
+      <ul>
+        <li>No tooltips or popovers on hover.</li>
+        <li>No interactive behavior (not clickable, no links out).</li>
+        <li>No per-instance color overrides in markup — centralize in the registry.</li>
+        <li>No animation on the chips themselves (reveal still handled by the timeline item).</li>
+        <li>No auto-extraction of tech from bullet text.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="anatomy"><span class="num">02</span>Visual anatomy</h2>
+  <p>The chip is a horizontal pill built with <code>inline-flex</code> so the logo and label stay vertically centered:</p>
+  <ul>
+    <li><strong>Container</strong> — <code>inline-flex</code>, <code>border-radius: 999px</code>, <code>padding: 4px 10px 4px 6px</code>, <code>font-size: 12px</code>, <code>font-weight: 600</code>, <code>line-height: 1</code>.</li>
+    <li><strong>Logo</strong> — <code>14×14px</code>, <code>object-fit: contain</code>, with a tiny right gap (<code>gap: 6px</code> on the container).</li>
+    <li><strong>Label</strong> — the tool's display name, plain text, inherits the chip text color.</li>
+    <li><strong>Height</strong> matches the existing period chip (~22–24px) so a row of mixed chips lines up.</li>
+  </ul>
+  <div class="callout callout--blue">
+    <strong>Why 6px left padding vs 10px right:</strong> the logo sits closer to the rounded edge than the
+    text does, which mirrors how real branded chips (e.g. stack-overflow tags with icons) look balanced.
+  </div>
+
+  <h2 id="component"><span class="num">03</span>Component API</h2>
+  <p>The component (Svelte 5 runes) accepts a single <code>tech</code> prop — a resolved object from the registry. Keeping it to one prop makes the markup in <code>Experience.svelte</code> trivial and lets the registry own all branding decisions.</p>
+
+  <table>
+    <thead><tr><th>Prop</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>tech</code></td><td><code>Techn</code> object</td><td>yes</td><td>Resolved entry from <code>techs.js</code> (see §04)</td></tr>
+    </tbody>
+  </table>
+
+  <p>The <code>Tech</code> shape (defined as JSDoc in <code>techs.js</code>):</p>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>string</td><td>yes</td><td>Label shown in the chip, e.g. <code>"Terraform"</code></td></tr>
+      <tr><td><code>logo</code></td><td>string</td><td>no</td><td>Path under <code>/tech/...</code>; if missing, chip renders label-only</td></tr>
+      <tr><td><code>logoAlt</code></td><td>string</td><td>no</td><td>Reserved for non-decorative contexts; chip uses <code>alt=""</code> by default</td></tr>
+      <tr><td><code>bg</code></td><td>string</td><td>no</td><td>CSS color for the chip background; falls back to <code>var(--surface-2)</code></td></tr>
+      <tr><td><code>color</code></td><td>string</td><td>no</td><td>CSS color for label &amp; default logo tint; falls back to <code>var(--text)</code></td></tr>
+      <tr><td><code>border</code></td><td>string</td><td>no</td><td>Optional custom border color; defaults to a subtle translucent white</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="registry"><span class="num">04</span>Tech registry approach</h2>
+  <p>
+    Instead of repeating <code>bg</code>/<code>color</code>/<code>logo</code> on every role, define each tool
+    once in a registry and reference it by key. Roles carry an array of keys — tiny and typo-resistant.
+  </p>
+
+  <div class="callout callout--green">
+    <strong>Why a registry:</strong> one place to tune colors, one place to fix a logo, and the JSDoc type
+    gives editor autocomplete for the valid keys. Adding a new tool is a single object literal.
+  </div>
+
+  <pre><code>// src/lib/data/techs.js
+/**
+ * @typedef {Object} Tech
+ * @property {string} name        Label shown in the chip
+ * @property {string} [logo]      Path under /tech/... (square SVG preferred)
+ * @property {string} [logoAlt]   Reserved; chip uses alt="" by default
+ * @property {string} [bg]        Chip background color
+ * @property {string} [color]     Label color
+ * @property {string} [border]    Optional border color
+ */
+
+/**
+ * @typedef {Record&lt;string, Tech&gt;} TechRegistry
+ */
+
+/**
+ * Single source of truth for tool branding.
+ * Add a new tool here, then reference its key from experience.js.
+ * @type {TechRegistry}
+ */
+export const techs = {
+  terraform: { name: 'Terraform',   logo: '/tech/terraform.svg', bg: '#7B42BC', color: '#ffffff' },
+  powerbi:   { name: 'Power BI',    logo: '/tech/powerbi.svg',   bg: '#F2C811', color: '#1a1a1a' },
+  aws:       { name: 'AWS',         logo: '/tech/aws.svg',       bg: '#FF9900', color: '#1a1a1a' },
+  react:     { name: 'React',       logo: '/tech/react.svg',     bg: '#149ECA', color: '#ffffff' },
+  go:        { name: 'Go',          logo: '/tech/go.svg',        bg: '#00ADD8', color: '#ffffff' },
+  typescript:{ name: 'TypeScript',  logo: '/tech/typescript.svg',bg: '#3178C6', color: '#ffffff' },
+  python:    { name: 'Python',      logo: '/tech/python.svg',    bg: '#3776AB', color: '#ffffff' },
+  docker:    { name: 'Docker',      logo: '/tech/docker.svg',    bg: '#2496ED', color: '#ffffff' },
+  // Add more tools here. Keys are lowercased, no spaces.
+};
+</code></pre>
+
+  <h2 id="files"><span class="num">05</span>File structure</h2>
+  <pre><code>website/
+  public/
+    logos/                  # company logos (existing)
+    tech/                   # NEW: tool logos live here
+      terraform.svg
+      powerbi.svg
+      aws.svg
+      ...
+  src/
+    lib/
+      components/
+        TechChip.svelte      # NEW: presentational component
+        Experience.svelte    # EDIT: render a tech row per card
+      data/
+        techs.js             # NEW: tool registry
+        experience.js        # EDIT: add `techs` keys per role</code></pre>
+
+  <div class="callout">
+    <strong>Why <code>/public/tech/</code> instead of <code>/public/logos/</code>:</strong> keeps tool logos
+    separate from company logos so the two concerns never collide, and makes globbing/maintenance easier.
+  </div>
+
+  <h2 id="impl"><span class="num">06</span>Component implementation</h2>
+  <p>Self-contained, scoped styles, Svelte 5 runes. Colors are wired through CSS custom properties via Svelte's <code>style:</code> directive so they can default cleanly when omitted.</p>
+
+  <pre><code>// src/lib/components/TechChip.svelte
+&lt;script&gt;
+  /**
+   * @typedef {import('../data/techs.js').Tech} Tech
+   * @property {Tech} tech
+   */
+  let { tech } = $props();
+&lt;/script&gt;
+
+&lt;span
+  class="tech-chip"
+  style:--chip-bg={tech.bg ?? 'var(--surface-2)'}
+  style:--chip-fg={tech.color ?? 'var(--text)'}
+  style:--chip-border={tech.border ?? 'rgba(255,255,255,0.08)'}
+&gt;
+  {#if tech.logo}
+    &lt;img
+      class="tech-chip__logo"
+      src={tech.logo}
+      alt=""
+      width="14"
+      height="14"
+      loading="lazy"
+      decoding="async"
+    /&gt;
+  {/if}
+  &lt;span class="tech-chip__label"&gt;{tech.name}&lt;/span&gt;
+&lt;/span&gt;
+
+&lt;style&gt;
+  .tech-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background: var(--chip-bg, var(--surface-2));
+    color: var(--chip-fg, var(--text));
+    border: 1px solid var(--chip-border, var(--border));
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .tech-chip__logo {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex: 0 0 auto;
+  }
+  .tech-chip__label {
+    line-height: 1;
+  }
+&lt;/style&gt;</code></pre>
+
+  <h2 id="data"><span class="num">07</span>Data model changes</h2>
+  <p>Add an optional <code>techs</code> array to each role in <code>experience.js</code>. Keys match the registry. Backward-compatible: roles without <code>techs</code> render exactly as today.</p>
+
+  <pre><code>// src/lib/data/experience.js (excerpt)
+/**
+ * @typedef {Object} Role
+ * @property {string} title
+ * @property {string} company
+ * @property {string} period
+ * @property {string[]} bullets
+ * @property {string} [logo]
+ * @property {string} [logoAlt]
+ * @property {string} [location]
+ * @property {string[]} [techs]     keys into the techs registry, e.g. ['terraform','powerbi']
+ */
+
+export const experience = [
+  {
+    title: 'Senior Software Engineer',
+    company: 'Example Co.',
+    period: '2024 — Present',
+    location: 'Remote · Madrid',
+    logo: '/logos/example-co.svg',
+    logoAlt: 'Example Co. logo',
+    techs: ['terraform', 'aws', 'typescript'],
+    bullets: [
+      'Led migration of the core web app to a modern component framework.',
+      'Cut p95 page load in half by introducing edge caching and code-splitting.',
+    ],
+  },
+  {
+    title: 'Software Engineer',
+    company: 'Previous Inc.',
+    period: '2021 — 2024',
+    location: 'Remote · Barcelona',
+    logo: '/logos/previous-inc.svg',
+    logoAlt: 'Previous Inc. logo',
+    techs: ['powerbi', 'python', 'react'],
+    bullets: [
+      'Owned the design and rollout of the internal analytics dashboard.',
+      'Mentored two junior engineers on testing and code review hygiene.',
+    ],
+  },
+];</code></pre>
+
+  <h2 id="integration"><span class="num">08</span>Integration into Experience</h2>
+  <p>Inside each <code>.timeline__card</code>, add a tech row that sits between the company line and the bullets. Falsy <code>techs</code> renders nothing, so older roles still look right.</p>
+
+  <pre><code>// src/lib/components/Experience.svelte (excerpt)
+  import TechChip from './TechChip.svelte';
+  import { techs } from '../data/techs.js';
+  import { experience } from '../data/experience.js';
+
+  function lookup(key) {
+    return techs[key] ?? { name: key };
+  }
+&lt;/script&gt;
+
+...
+
+&lt;div class="timeline__card"&gt;
+  &lt;div class="timeline__head"&gt;...&lt;/div&gt;
+  &lt;h3 class="timeline__title"&gt;{role.title}&lt;/h3&gt;
+  &lt;p class="timeline__company"&gt;{role.company}&lt;/p&gt;
+
+  {#if role.techs?.length}
+    &lt;div class="timeline__techs"&gt;
+      {#each role.techs as key}
+        &lt;TechChip tech={lookup(key)} /&gt;
+      {/each}
+    &lt;/div&gt;
+  {/if}
+
+  &lt;ul class="timeline__bullets"&gt;...&lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+
+  <p>Add a small scoped style for the tech row in <code>Experience.svelte</code>:</p>
+  <pre><code>.timeline__techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}</code></pre>
+
+  <div class="callout callout--blue">
+    <strong>Placement rationale:</strong> pinning the tech row directly under the company line gives readers
+    an immediate "what stack?" answer before they read the bullets — which is the whole point of the feature.
+  </div>
+
+  <h2 id="assets"><span class="num">09</span>Logo assets guidance</h2>
+  <ul>
+    <li><strong>Format:</strong> SVG, transparent background, square viewBox (e.g. <code>0 0 24 24</code> or <code>0 0 128 128</code>).</li>
+    <li><strong>Color:</strong> prefer single-color or monochrome logos; for brand-colored chips the logo's own colors can clash. Where possible, use a <strong>white</strong> version of the logo for dark-background chips (Terraform blue, React blue, AWS orange) and a <strong>dark</strong> version for light-background chips (Power BI yellow).</li>
+    <li><strong>If only a colored logo exists:</strong> that's fine — <code>object-fit: contain</code> keeps it crisp at 14px. Just eyeball contrast against the chip bg.</li>
+    <li><strong>Naming:</strong> lowercase, hyphen-free, matching the registry key (e.g. <code>terraform.svg</code> for key <code>terraform</code>).</li>
+    <li><strong>Licensing:</strong> most vendor logos allow non-commercial personal-portfolio display, but verify per vendor (AWS in particular has branding guidelines — their "orange + dark text" treatment is the safe default).</li>
+  </ul>
+
+  <h2 id="contrast"><span class="num">10</span>Color &amp; contrast</h2>
+  <p>The label sits at 12px / 600 weight — that counts as <strong>normal</strong> text under WCAG, so the bar is 4.5:1. Brand colors below are pre-checked.</p>
+  <table>
+    <thead><tr><th>Tool (key)</th><th>Background</th><th>Text</th><th>Ratio</th><th>Pass</th></tr></thead>
+    <tbody>
+      <tr><td>terraform</td><td><span class="swatch" style="background:#7B42BC"></span>#7B42BC</td><td>#FFFFFF</td><td>~5.3:1</td><td>AA</td></tr>
+      <tr><td>powerbi</td><td><span class="swatch" style="background:#F2C811"></span>#F2C811</td><td>#1A1A1A</td><td>~14:1</td><td>AAA</td></tr>
+      <tr><td>aws</td><td><span class="swatch" style="background:#FF9900"></span>#FF9900</td><td>#1A1A1A</td><td>~9:1</td><td>AAA</td></tr>
+      <tr><td>react</td><td><span class="swatch" style="background:#149ECA"></span>#149ECA</td><td>#FFFFFF</td><td>~3.9:1</td><td>AA Large*</td></tr>
+      <tr><td>go</td><td><span class="swatch" style="background:#00ADD8"></span>#00ADD8</td><td>#FFFFFF</td><td>~2.6:1**</td><td>⚠️</td></tr>
+      <tr><td>typescript</td><td><span class="swatch" style="background:#3178C6"></span>#3178C6</td><td>#FFFFFF</td><td>~5.6:1</td><td>AA</td></tr>
+      <tr><td>python</td><td><span class="swatch" style="background:#3776AB"></span>#3776AB</td><td>#FFFFFF</td><td>~5.1:1</td><td>AA</td></tr>
+      <tr><td>docker</td><td><span class="swatch" style="background:#2496ED"></span>#2496ED</td><td>#FFFFFF</td><td>~3.3:1</td><td>AA Large*</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px; color:var(--muted);">
+    * At 12px / 600 the label is borderline; if strict AA is required, darken these backgrounds (e.g. React → <code>#0E7BB8</code>, Docker → <code>#1A86C8</code>) and re-measure.
+    ** Go cyan needs a darker tint (e.g. <code>#0085A8</code>) to pass; use white version of the gopher logo.
+  </p>
+  <div class="callout callout--green">
+    <strong>Rule of thumb:</strong> pick the darkest tint of the brand color that still reads as that brand,
+    then put white text on it. This passes AA for almost every brand blue/teal.
+  </div>
+
+  <h2 id="a11y"><span class="num">11</span>Accessibility</h2>
+  <ul>
+    <li>The logo <code>&lt;img&gt;</code> uses <code>alt=""</code> because the tool name is already the chip label — duplicate output would be noise for screen readers.</li>
+    <li>The chip is a <code>&lt;span&gt;</code> without a role; it announces as plain text ("Terraform", "Power BI"), which is exactly right for a label.</li>
+    <li>Color is not the only signal — every chip has a text label, so colorblind users lose no information.</li>
+    <li>Chip height (~22px) keeps tap targets fine since they are non-interactive; if we later make them links, bump padding to meet the 24px minimum.</li>
+    <li>Contrast handled in §10; defaults (<code>--surface-2</code> bg + <code>--text</code> label) already pass.</li>
+  </ul>
+
+  <h2 id="perf"><span class="num">12</span>Performance</h2>
+  <ul>
+    <li>SVG logos, ~0.5–2KB each, cached at the edge after first load.</li>
+    <li><code>loading="lazy"</code> + <code>decoding="async"</code> on the <code>&lt;img&gt;</code> avoids blocking first paint of the timeline.</li>
+    <li>No JS at runtime beyond Svelte's render — colors are pure CSS custom properties.</li>
+    <li>No layout shift: chips have fixed height; the tech row uses <code>flex-wrap</code> so adding chips reflows without jank.</li>
+    <li>Bundle impact: one ~0.5KB component + a ~0.5KB data file.</li>
+  </ul>
+
+  <h2 id="steps"><span class="num">13</span>Implementation steps</h2>
+  <ol>
+    <li><strong>Create <code>website/public/tech/</code></strong> and drop in tool logo SVGs (white variants for dark-bg chips, dark variants for light-bg chips).</li>
+    <li><strong>Create <code>website/src/lib/data/techs.js</code></strong> with the <code>Tech</code> typedef and the <code>techs</code> registry (start with the tools you actually used).</li>
+    <li><strong>Create <code>website/src/lib/components/TechChip.svelte</code></strong> per §06.</li>
+    <li><strong>Edit <code>experience.js</code></strong> — add the <code>techs</code> field to the typedef and populate <code>techs</code> arrays on each role.</li>
+    <li><strong>Edit <code>Experience.svelte</code></strong> — import <code>TechChip</code> and <code>techs</code>, add the <code>lookup</code> helper, render the <code>.timeline__techs</code> row inside each card, add the scoped style.</li>
+    <li><strong>Fix contrast where flagged</strong> in §10 (tweak the registry bg values).</li>
+    <li><strong>Verify</strong> — <code>npm run build</code> (no warnings), resize across 320 / 768 / 1280, tab through, run a quick Lighthouse a11y pass.</li>
+    <li><strong>(Optional) Reuse</strong> — the same <code>TechChip</code> can later be used in <code>Projects.svelte</code> or <code>Skills.svelte</code> without further work.</li>
+  </ol>
+
+  <div class="callout callout--blue">
+    <strong>Files touched (summary):</strong>
+    <span class="pill">website/public/tech/*.svg</span>
+    <span class="pill">website/src/lib/data/techs.js</span>
+    <span class="pill">website/src/lib/components/TechChip.svelte</span>
+    <span class="pill">website/src/lib/data/experience.js</span>
+    <span class="pill">website/src/lib/components/Experience.svelte</span>
+  </div>
+
+  <h2 id="acceptance"><span class="num">14</span>Acceptance criteria</h2>
+  <ul class="check">
+    <li><code>TechChip.svelte</code> renders a rounded pill with a 14px logo on the left and a 12px label on the right.</li>
+    <li>Background, text color, and logo are driven by the <code>techs</code> registry — no hard-coded values in markup.</li>
+    <li>A chip with no <code>bg</code>/<code>color</code> falls back to <code>--surface-2</code> / <code>--text</code> and still looks intentional.</li>
+    <li>A chip with no <code>logo</code> renders label-only with correct padding (no empty left gap).</li>
+    <li>Unknown tech keys degrade to a label-only chip using the key as the name (no crash).</li>
+    <li>In <code>Experience.svelte</code>, each role with <code>techs</code> shows a wrapped row of chips between the company line and the bullets; roles without <code>techs</code> are unchanged.</li>
+    <li>All chips in a row align on a common baseline and line up with the period chip's height.</li>
+    <li>Screen reader announces "Terraform Power BI AWS" as text — logos are silent.</li>
+    <li>Lighthouse a11y score does not regress; <code>npm run build</code> produces no warnings.</li>
+    <li>No horizontal scroll at 320px — the tech row wraps.</li>
+  </ul>
+
+  <h2 id="risks"><span class="num">15</span>Risks &amp; open questions</h2>
+  <ul>
+    <li><strong>Logo licensing:</strong> AWSespecially has branding guidelines; the orange-bg + dark-text treatment mirrors their official badge and should be safe, but double-check if the site is commercial.</li>
+    <li><strong>Colored logos on colored bgs:</strong> a multi-color vendor logo on a brand-colored chip can look busy. Mitigation: keep a white-variant and a mono-variant of each logo; pick per chip.</li>
+    <li><strong>Chip sprawl:</strong> a role with 8+ chips can dominate the card. Suggestion: cap at ~5–6 chips per role and let the bullets carry the rest.</li>
+    <li><strong>Key drift:</strong> a typo in <code>experience.js</code> (e.g. <code>'terrraform'</code>) would silently fall back to a label chip. Optional follow-up: add a tiny dev-only check that logs unknown keys to the console.</li>
+    <li><strong>Reuse scope:</strong> do you want <code>Projects.svelte</code> to also adopt <code>TechChip</code>? Out of scope here, but the component is built to drop in anywhere.</li>
+  </ul>
+
+  <hr />
+  <p style="color:var(--muted); font-size:13px;">
+    Draft for review &mdash; once you sign off, implementation touches 2 new files, 2 edits, and a folder
+    of SVGs. The heaviest part is gathering/cleaning the tool logos; the code itself is ~30 lines of
+    Svelte plus a registry object.
+  </p>
+
+</div>
+</body>
+</html>

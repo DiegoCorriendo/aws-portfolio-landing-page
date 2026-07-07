@@ -1,6 +1,8 @@
 <script>
   import { onMount } from 'svelte';
   import { experience } from '../data/experience.js';
+  import { techs } from '../data/techs.js';
+  import TechChip from './TechChip.svelte';
 
   let timelineEl;
 
@@ -11,6 +13,10 @@
       .slice(0, 2)
       .join('')
       .toUpperCase();
+  }
+
+  function lookup(key) {
+    return techs[key] ?? { name: key };
   }
 
   onMount(() => {
@@ -59,6 +65,15 @@
           </div>
           <h3 class="timeline__title">{role.title}</h3>
           <p class="timeline__company">{role.company}</p>
+
+          {#if role.techs?.length}
+            <div class="timeline__techs">
+              {#each role.techs as key}
+                <TechChip tech={lookup(key)} />
+              {/each}
+            </div>
+          {/if}
+
           <ul class="timeline__bullets">
             {#each role.bullets as bullet}
               <li>{bullet}</li>
@@ -192,6 +207,13 @@
   .timeline__company {
     color: var(--muted);
     font-size: 15px;
+    margin: 0 0 12px;
+  }
+
+  .timeline__techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     margin: 0 0 12px;
   }
 
