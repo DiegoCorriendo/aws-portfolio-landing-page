@@ -21,13 +21,11 @@
  * @type {TechRegistry}
  */
 export const techs = {
-  terraform: { name: 'Terraform', logo: '/tech/terraform.svg', bg: '#7B42BC', color: '#ffffff' },
-  powerbi: { name: 'Power BI', logo: '/tech/powerbi.svg', bg: '#F2C811', color: '#1a1a1a' },
   aws: { name: 'AWS', logo: '/tech/aws.svg', bg: '#FF9900', color: '#1a1a1a' },
-  react: { name: 'React', logo: '/tech/react.svg', bg: '#0E7BB8', color: '#ffffff' },
-  go: { name: 'Go', logo: '/tech/go.svg', bg: '#0085A8', color: '#ffffff' },
-  typescript: { name: 'TypeScript', logo: '/tech/typescript.svg', bg: '#3178C6', color: '#ffffff' },
-  python: { name: 'Python', logo: '/tech/python.svg', bg: '#3776AB', color: '#ffffff' },
-  docker: { name: 'Docker', logo: '/tech/docker.svg', bg: '#1A86C8', color: '#ffffff' },
+  dbt: { name: 'dbt', logo: '/tech/dbt.svg', bg: '#F76648', color: '#FFFFFF' }, 
+  pentaho: { name: 'Pentaho', logo: '/tech/pentaho.svg', bg: '#CC0000', color: '#1a1a1a' }, 
+  powerbi: { name: 'Power BI', logo: '/tech/powerbi.svg', bg: '#F2C811', color: '#1a1a1a' },
+  snowflake: { name: 'Snowflake', logo: '/tech/snowflake.svg', bg: '#29B5E8', color: '#ffffff' },
+  terraform: { name: 'Terraform', logo: '/tech/terraform.svg', bg: '#7B42BC', color: '#ffffff' },
   // Add more tools here. Keys are lowercased, no spaces.
-};
+}
