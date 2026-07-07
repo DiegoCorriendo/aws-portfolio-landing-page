@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { experience } from '../data/experience.js';
   import { techs } from '../data/techs.js';
-  import TechChip from './TechChip.svelte';
+  import TechChip from '../components/TechChip.svelte';
 
   let timelineEl;
 

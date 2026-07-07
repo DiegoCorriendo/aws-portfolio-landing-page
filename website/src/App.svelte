@@ -1,12 +1,12 @@
 <script>
-  import Nav from './lib/components/Nav.svelte';
-  import Hero from './lib/components/Hero.svelte';
-  import About from './lib/components/About.svelte';
-  import Projects from './lib/components/Projects.svelte';
-  import Experience from './lib/components/Experience.svelte';
-  import Skills from './lib/components/Skills.svelte';
-  import Contact from './lib/components/Contact.svelte';
-  import Footer from './lib/components/Footer.svelte';
+  import Nav from './lib/sections/Nav.svelte';
+  import Hero from './lib/sections/Hero.svelte';
+  import About from './lib/sections/About.svelte';
+  import Projects from './lib/sections/Projects.svelte';
+  import Experience from './lib/sections/Experience.svelte';
+  import Skills from './lib/sections/Skills.svelte';
+  import Contact from './lib/sections/Contact.svelte';
+  import Footer from './lib/sections/Footer.svelte';
 </script>
 
 <Nav />
